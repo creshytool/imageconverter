@@ -1,0 +1,1004 @@
+<meta charset="UTF-8">
+
+<style>
+.batch-tool, .batch-tool * {
+    box-sizing: border-box !important;
+}
+
+.batch-tool {
+    --primary: #4f46e5;
+    --primary-dark: #4338ca;
+    --secondary: #10b981;
+    --secondary-dark: #0d9668;
+    --danger: #ef4444;
+    --danger-dark: #dc2626;
+    --warning: #f59e0b;
+    --warning-dark: #d97706;
+    --gray: #64748b;
+    --heading-color: #1e293b;
+    --text-dark: #1e293b;
+
+    max-width: 760px;
+    margin: 20px auto;
+    font-family: 'Segoe UI', system-ui, sans-serif !important;
+    background: #ffffff !important;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    padding: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+}
+
+.batch-tool h3 {
+    margin: 0 0 4px 0 !important;
+    color: var(--heading-color) !important;
+    font-size: 21px !important;
+    font-weight: 700 !important;
+    line-height: 1.3 !important;
+    font-family: 'Segoe UI', system-ui, sans-serif !important;
+}
+
+.batch-tool .subtitle {
+    margin: 0 0 15px 0;
+    font-size: 12.5px;
+    color: var(--gray) !important;
+}
+
+.batch-tool label,
+.batch-tool .status,
+.batch-tool .file-item,
+.batch-tool .summary-bar,
+.batch-tool .fieldset-title {
+    color: var(--text-dark) !important;
+}
+
+/* DROP ZONE */
+.batch-tool .drop-zone {
+    border: 2px dashed #cbd5e1;
+    border-radius: 10px;
+    padding: 26px 15px;
+    text-align: center;
+    background: #f8fafc;
+    cursor: pointer;
+    transition: 0.25s;
+    font-size: 14px;
+}
+.batch-tool .drop-zone:hover,
+.batch-tool .drop-zone.drag-over {
+    border-color: var(--primary);
+    background: #eef2ff;
+}
+.batch-tool .drop-zone small {
+    display: block;
+    margin-top: 6px;
+    color: var(--gray);
+    font-size: 11.5px;
+}
+
+/* SETTINGS */
+.batch-tool .settings-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.batch-tool .setting-item label {
+    font-size: 11px;
+    font-weight: bold;
+    color: var(--gray) !important;
+    text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.batch-tool .setting-item label span.val {
+    color: var(--primary) !important;
+    font-weight: bold;
+}
+
+.batch-tool .setting-item select,
+.batch-tool .setting-item input[type="number"],
+.batch-tool .setting-item input[type="text"] {
+    width: 100%;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #fff !important;
+    color: var(--text-dark) !important;
+    font-size: 13px;
+}
+
+.batch-tool .setting-item input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+}
+
+.batch-tool .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--text-dark) !important;
+    margin-top: 4px;
+}
+.batch-tool .checkbox-row input {
+    accent-color: var(--primary);
+    width: 15px;
+    height: 15px;
+}
+
+/* FIELDSET (watermark) */
+.batch-tool .fieldset {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 16px;
+    background: #f8fafc;
+}
+.batch-tool .fieldset-title {
+    font-size: 12.5px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.batch-tool .fieldset-body {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 10px;
+}
+.batch-tool .fieldset-body.hidden {
+    display: none;
+}
+
+/* PROGRESS */
+.batch-tool .progress-wrap {
+    background: #e2e8f0;
+    border-radius: 20px;
+    height: 8px;
+    overflow: hidden;
+    margin: 12px 0 4px 0;
+    display: none;
+}
+.batch-tool .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    transition: width 0.2s ease;
+}
+.batch-tool .progress-label {
+    font-size: 11px;
+    color: var(--gray) !important;
+    text-align: right;
+    margin-bottom: 10px;
+    display: none;
+}
+
+/* FILE LIST */
+.batch-tool .file-list {
+    max-height: 320px;
+    overflow-y: auto;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+.batch-tool .file-list:empty {
+    display: none;
+}
+
+.batch-tool .file-item {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px;
+    border-bottom: 1px solid #f1f5f9;
+    flex-wrap: wrap;
+}
+.batch-tool .file-item:last-child {
+    border-bottom: none;
+}
+
+.batch-tool .file-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.batch-tool .file-item img.thumb {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+    cursor: zoom-in;
+    flex-shrink: 0;
+}
+
+.batch-tool .file-info {
+    min-width: 0;
+}
+.batch-tool .file-info .fname {
+    font-weight: bold;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 220px;
+}
+.batch-tool .file-info .fsize {
+    font-size: 11px;
+    color: var(--gray) !important;
+}
+
+.batch-tool .file-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+/* BUTTONS */
+.batch-tool .btn-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.batch-tool button {
+    border: none !important;
+    padding: 10px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    font-family: 'Segoe UI', system-ui, sans-serif !important;
+    font-size: 13.5px;
+}
+
+.batch-tool .btn-convert {
+    flex: 2;
+    background: var(--primary) !important;
+    color: #fff !important;
+}
+.batch-tool .btn-convert:hover { background: var(--primary-dark) !important; }
+
+.batch-tool .btn-download-all {
+    flex: 1;
+    background: var(--secondary) !important;
+    color: #fff !important;
+    display: none;
+}
+.batch-tool .btn-download-all:hover { background: var(--secondary-dark) !important; }
+
+.batch-tool .btn-cancel {
+    flex: 1;
+    background: var(--warning) !important;
+    color: #fff !important;
+    display: none;
+}
+.batch-tool .btn-cancel:hover { background: var(--warning-dark) !important; }
+
+.batch-tool .btn-clear {
+    flex: 1;
+    background: var(--danger) !important;
+    color: #fff !important;
+}
+.batch-tool .btn-clear:hover { background: var(--danger-dark) !important; }
+
+.batch-tool .small-btn {
+    background: #eef2ff !important;
+    color: var(--primary) !important;
+    font-size: 12px;
+    padding: 6px 9px;
+    border: 1px solid #e0e7ff !important;
+}
+.batch-tool .small-btn:hover {
+    background: var(--primary) !important;
+    color: #fff !important;
+}
+.batch-tool .small-btn.danger {
+    background: #fef2f2 !important;
+    color: var(--danger) !important;
+    border: 1px solid #fee2e2 !important;
+}
+.batch-tool .small-btn.danger:hover {
+    background: var(--danger) !important;
+    color: #fff !important;
+}
+
+.batch-tool button:disabled {
+    opacity: 0.5 !important;
+    cursor: not-allowed !important;
+}
+
+/* STATUS */
+.batch-tool .status {
+    font-size: 11.5px;
+    color: var(--gray) !important;
+}
+.batch-tool .status-done { color: var(--secondary) !important; font-weight: bold; }
+.batch-tool .status-processing { color: var(--primary) !important; }
+.batch-tool .status-error { color: var(--danger) !important; font-weight: bold; }
+.batch-tool .status-ready { color: var(--gray) !important; }
+
+/* SUMMARY */
+.batch-tool .summary-bar {
+    display: none;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    margin-bottom: 14px;
+}
+.batch-tool .summary-bar b { color: var(--secondary-dark) !important; }
+
+/* LIGHTBOX */
+.batch-tool .lightbox-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 999999;
+    align-items: center;
+    justify-content: center;
+    cursor: zoom-out;
+    padding: 20px;
+}
+.batch-tool .lightbox-overlay img {
+    max-width: 90%;
+    max-height: 90%;
+    border-radius: 8px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+}
+
+/* MOBILE */
+@media (max-width: 640px) {
+    .batch-tool { padding: 14px; margin: 10px; }
+    .batch-tool .settings-grid { grid-template-columns: 1fr 1fr; }
+    .batch-tool .fieldset-body { grid-template-columns: 1fr; }
+    .batch-tool .btn-row button { flex: 1 1 100%; }
+    .batch-tool .file-info .fname { max-width: 140px; }
+}
+@media (max-width: 400px) {
+    .batch-tool .settings-grid { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="batch-tool" id="batchToolRoot">
+    <h3>Image Converter</h3>
+    <p class="subtitle">Bulk convert, resize, rotate, filter &amp; watermark your images — sab kuch browser me hi hota hai.</p>
+
+    <div class="drop-zone" id="dropZone">
+        <strong>Click or Drag &amp; Drop Images</strong>
+        <small>Paste bhi kar sakte hain (Ctrl+V) &nbsp;•&nbsp; Multiple files supported</small>
+        <input type="file" id="fileInput" multiple accept="image/*" hidden>
+    </div>
+
+    <div class="settings-grid">
+        <div class="setting-item">
+            <label>Format</label>
+            <select id="outFormat">
+                <option value="image/jpeg">JPG</option>
+                <option value="image/png">PNG</option>
+                <option value="image/webp">WEBP</option>
+                <option value="image/avif">AVIF (agar browser support kare)</option>
+                <option value="image/bmp">BMP (fallback PNG)</option>
+                <option value="image/gif">GIF (static, fallback PNG)</option>
+                <option value="image/tiff">TIFF (fallback PNG)</option>
+                <option value="image/x-icon">ICO (fallback PNG)</option>
+            </select>
+        </div>
+
+        <div class="setting-item">
+            <label>Max Width (px)</label>
+            <input type="number" id="maxWidth" value="1000" min="0">
+        </div>
+
+        <div class="setting-item">
+            <label>Max Height (px)</label>
+            <input type="number" id="maxHeight" value="0" min="0" placeholder="0 = no limit">
+        </div>
+
+        <div class="setting-item">
+            <label>Quality <span class="val" id="qualityVal">85%</span></label>
+            <input type="range" id="quality" value="85" min="10" max="100" step="5">
+        </div>
+
+        <div class="setting-item">
+            <label>Filter</label>
+            <select id="filterType">
+                <option value="none">None</option>
+                <option value="grayscale">Grayscale</option>
+                <option value="sepia">Sepia</option>
+                <option value="invert">Invert</option>
+                <option value="blur">Slight Blur</option>
+            </select>
+        </div>
+
+        <div class="setting-item">
+            <label>Brightness <span class="val" id="brightnessVal">100%</span></label>
+            <input type="range" id="brightness" value="100" min="50" max="150" step="5">
+        </div>
+
+        <div class="setting-item">
+            <label>Contrast <span class="val" id="contrastVal">100%</span></label>
+            <input type="range" id="contrast" value="100" min="50" max="150" step="5">
+        </div>
+
+        <div class="setting-item">
+            <label>Saturation <span class="val" id="saturateVal">100%</span></label>
+            <input type="range" id="saturate" value="100" min="0" max="200" step="10">
+        </div>
+
+        <div class="setting-item">
+            <label>Rename Pattern</label>
+            <input type="text" id="renamePattern" placeholder="{name} (default)">
+        </div>
+    </div>
+
+    <div class="checkbox-row">
+        <input type="checkbox" id="keepAspect" checked>
+        <label for="keepAspect" style="text-transform:none;font-size:12.5px;">Keep Aspect Ratio</label>
+    </div>
+    <div class="checkbox-row" style="margin-bottom:12px;">
+        <input type="checkbox" id="noUpscale" checked>
+        <label for="noUpscale" style="text-transform:none;font-size:12.5px;">Don't Upscale Small Images</label>
+    </div>
+
+    <div class="fieldset">
+        <div class="fieldset-title">
+            <input type="checkbox" id="watermarkEnable" style="accent-color:var(--primary);width:15px;height:15px;">
+            <label for="watermarkEnable" style="margin:0;text-transform:none;font-size:12.5px;">Enable Text Watermark</label>
+        </div>
+        <div class="fieldset-body hidden" id="watermarkBody">
+            <div class="setting-item" style="margin:0;">
+                <label>Watermark Text</label>
+                <input type="text" id="watermarkText" placeholder="© Your Brand">
+            </div>
+            <div class="setting-item" style="margin:0;">
+                <label>Position</label>
+                <select id="watermarkPos">
+                    <option value="bottom-right">Bottom Right</option>
+                    <option value="bottom-left">Bottom Left</option>
+                    <option value="top-right">Top Right</option>
+                    <option value="top-left">Top Left</option>
+                    <option value="center">Center</option>
+                </select>
+            </div>
+            <div class="setting-item" style="margin:0;">
+                <label>Opacity <span class="val" id="watermarkOpacityVal">60%</span></label>
+                <input type="range" id="watermarkOpacity" value="60" min="10" max="100" step="10">
+            </div>
+        </div>
+    </div>
+
+    <div id="fileList" class="file-list"></div>
+
+    <div class="progress-wrap" id="progressWrap"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label" id="progressLabel">0 / 0</div>
+
+    <div class="summary-bar" id="summaryBar">
+        <span>Original: <b id="sumOriginal">0 KB</b></span>
+        <span>Converted: <b id="sumConverted">0 KB</b></span>
+        <span>Saved: <b id="sumSaved">0%</b></span>
+    </div>
+
+    <div class="btn-row">
+        <button class="btn-convert" id="btnConvert" onclick="processBatch()">Convert All Images</button>
+        <button class="btn-cancel" id="btnCancel" onclick="cancelBatch()">Cancel</button>
+        <button class="btn-download-all" id="downloadAll" onclick="downloadAll()">Download ZIP</button>
+        <button class="btn-clear" onclick="clearAll()">Clear</button>
+    </div>
+</div>
+
+<div class="lightbox-overlay" id="lightboxOverlay" onclick="closeLightbox()">
+    <img id="lightboxImg" src="">
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.7.1/jszip.min.js"></script>
+
+<script>
+(function(){
+
+let filesData = [];
+let cancelRequested = false;
+let isProcessing = false;
+let seqCounter = 0;
+
+const root = document.getElementById("batchToolRoot");
+const fileInput = document.getElementById("fileInput");
+const dropZone = document.getElementById("dropZone");
+const fileListEl = document.getElementById("fileList");
+
+/* ---------- helpers ---------- */
+function formatBytes(bytes) {
+    if (!bytes && bytes !== 0) return "-";
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+}
+
+function extFromMime(mime) {
+    const map = {
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/webp": "webp",
+        "image/avif": "avif",
+        "image/bmp": "bmp",
+        "image/gif": "gif",
+        "image/tiff": "tiff",
+        "image/x-icon": "ico"
+    };
+    return map[mime] || "png";
+}
+
+/* live range labels */
+function bindRangeLabel(rangeId, labelId, suffix) {
+    const el = document.getElementById(rangeId);
+    const lbl = document.getElementById(labelId);
+    el.addEventListener("input", () => { lbl.innerText = el.value + (suffix || "%"); });
+}
+bindRangeLabel("quality", "qualityVal");
+bindRangeLabel("brightness", "brightnessVal");
+bindRangeLabel("contrast", "contrastVal");
+bindRangeLabel("saturate", "saturateVal");
+bindRangeLabel("watermarkOpacity", "watermarkOpacityVal");
+
+document.getElementById("watermarkEnable").addEventListener("change", function () {
+    document.getElementById("watermarkBody").classList.toggle("hidden", !this.checked);
+});
+
+/* ---------- upload handling ---------- */
+dropZone.onclick = () => fileInput.click();
+fileInput.onchange = (e) => { handleFiles(e.target.files); fileInput.value = ""; };
+
+dropZone.addEventListener("dragover", e => { e.preventDefault(); dropZone.classList.add("drag-over"); });
+dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag-over"));
+dropZone.addEventListener("drop", e => {
+    e.preventDefault();
+    dropZone.classList.remove("drag-over");
+    handleFiles(e.dataTransfer.files);
+});
+
+/* paste from clipboard */
+document.addEventListener("paste", (e) => {
+    const items = e.clipboardData && e.clipboardData.items;
+    if (!items) return;
+    const pastedFiles = [];
+    for (let it of items) {
+        if (it.type && it.type.startsWith("image/")) {
+            const blob = it.getAsFile();
+            if (blob) {
+                const stamp = Date.now();
+                const renamed = new File([blob], "pasted-image-" + stamp + "." + extFromMime(blob.type), { type: blob.type });
+                pastedFiles.push(renamed);
+            }
+        }
+    }
+    if (pastedFiles.length) handleFiles(pastedFiles);
+});
+
+function handleFiles(fileListArg) {
+    const incoming = Array.from(fileListArg).filter(f => f.type && f.type.startsWith("image/"));
+    if (!incoming.length) {
+        if (fileListArg.length) alert("Sirf image files hi support hoti hain.");
+        return;
+    }
+    incoming.forEach((file, index) => {
+        filesData.push({
+            id: Date.now() + "_" + (index + Math.random()).toString(36),
+            file,
+            status: "Ready",
+            statusType: "ready",
+            blob: null,
+            url: URL.createObjectURL(file),
+            outFormat: null,
+            originalSize: file.size,
+            convertedSize: null,
+            rotation: 0,
+            flipH: false,
+            flipV: false,
+            note: ""
+        });
+    });
+    renderList();
+    document.getElementById("downloadAll").style.display = "none";
+    document.getElementById("summaryBar").style.display = "none";
+}
+
+/* ---------- render ---------- */
+function renderList() {
+    fileListEl.innerHTML = filesData.map((item, i) => `
+        <div class="file-item" data-id="${item.id}">
+            <div class="file-left">
+                <img class="thumb" src="${item.blobUrl || item.url}" onclick="openLightbox('${item.id}')">
+                <div class="file-info">
+                    <div class="fname" title="${item.file.name}">${item.file.name}</div>
+                    <div class="fsize">${formatBytes(item.originalSize)}${item.convertedSize ? " → " + formatBytes(item.convertedSize) : ""}</div>
+                    <div class="status status-${item.statusType}" id="status-${item.id}">${item.status}${item.note ? " — " + item.note : ""}</div>
+                </div>
+            </div>
+            <div class="file-controls">
+                <button class="small-btn" title="Rotate Left" onclick="rotateFile('${item.id}', -90)">⟲</button>
+                <button class="small-btn" title="Rotate Right" onclick="rotateFile('${item.id}', 90)">⟳</button>
+                <button class="small-btn" title="Flip Horizontal" onclick="flipFile('${item.id}', 'h')">⇋</button>
+                <button class="small-btn" title="Flip Vertical" onclick="flipFile('${item.id}', 'v')">⇅</button>
+                <button class="small-btn" onclick="downloadSingle('${item.id}')">Download</button>
+                <button class="small-btn danger" onclick="removeFile('${item.id}')">✕</button>
+            </div>
+        </div>
+    `).join("");
+}
+
+function findItem(id) { return filesData.find(f => f.id === id); }
+
+function rotateFile(id, delta) {
+    const item = findItem(id);
+    if (!item) return;
+    item.rotation = ((item.rotation + delta) % 360 + 360) % 360;
+    item.status = "Ready (modified)";
+    item.statusType = "ready";
+    item.blob = null;
+    item.convertedSize = null;
+    renderList();
+}
+
+function flipFile(id, axis) {
+    const item = findItem(id);
+    if (!item) return;
+    if (axis === "h") item.flipH = !item.flipH;
+    if (axis === "v") item.flipV = !item.flipV;
+    item.status = "Ready (modified)";
+    item.statusType = "ready";
+    item.blob = null;
+    item.convertedSize = null;
+    renderList();
+}
+
+function removeFile(id) {
+    const idx = filesData.findIndex(f => f.id === id);
+    if (idx === -1) return;
+    URL.revokeObjectURL(filesData[idx].url);
+    if (filesData[idx].blobUrl) URL.revokeObjectURL(filesData[idx].blobUrl);
+    filesData.splice(idx, 1);
+    renderList();
+    if (!filesData.some(f => f.blob)) {
+        document.getElementById("downloadAll").style.display = "none";
+        document.getElementById("summaryBar").style.display = "none";
+    }
+}
+
+function clearAll() {
+    filesData.forEach(f => {
+        URL.revokeObjectURL(f.url);
+        if (f.blobUrl) URL.revokeObjectURL(f.blobUrl);
+    });
+    filesData = [];
+    seqCounter = 0;
+    fileListEl.innerHTML = "";
+    document.getElementById("downloadAll").style.display = "none";
+    document.getElementById("summaryBar").style.display = "none";
+    document.getElementById("progressWrap").style.display = "none";
+    document.getElementById("progressLabel").style.display = "none";
+}
+
+/* ---------- lightbox ---------- */
+function openLightbox(id) {
+    const item = findItem(id);
+    if (!item) return;
+    document.getElementById("lightboxImg").src = item.blobUrl || item.url;
+    document.getElementById("lightboxOverlay").style.display = "flex";
+}
+function closeLightbox() {
+    document.getElementById("lightboxOverlay").style.display = "none";
+}
+window.openLightbox = openLightbox;
+window.closeLightbox = closeLightbox;
+window.rotateFile = rotateFile;
+window.flipFile = flipFile;
+window.removeFile = removeFile;
+window.clearAll = clearAll;
+
+/* ---------- conversion core ---------- */
+function computeTargetSize(origW, origH, maxW, maxH, keepAspect, noUpscale) {
+    maxW = maxW > 0 ? maxW : Infinity;
+    maxH = maxH > 0 ? maxH : Infinity;
+    let w = origW, h = origH;
+
+    if (keepAspect) {
+        let scale = Math.min(maxW / w, maxH / h);
+        if (!isFinite(scale)) scale = 1;
+        if (noUpscale) scale = Math.min(scale, 1);
+        w = Math.max(1, Math.round(w * scale));
+        h = Math.max(1, Math.round(h * scale));
+    } else {
+        w = Math.min(w, maxW);
+        h = Math.min(h, maxH);
+        if (noUpscale) { w = Math.min(w, origW); h = Math.min(h, origH); }
+        w = Math.max(1, Math.round(w));
+        h = Math.max(1, Math.round(h));
+    }
+    return { w, h };
+}
+
+function buildCtxFilter(settings) {
+    const parts = [];
+    if (settings.filterType === "grayscale") parts.push("grayscale(1)");
+    if (settings.filterType === "sepia") parts.push("sepia(1)");
+    if (settings.filterType === "invert") parts.push("invert(1)");
+    if (settings.filterType === "blur") parts.push("blur(2px)");
+    parts.push(`brightness(${settings.brightness}%)`);
+    parts.push(`contrast(${settings.contrast}%)`);
+    parts.push(`saturate(${settings.saturate}%)`);
+    return parts.join(" ");
+}
+
+function drawWatermark(ctx, canvasW, canvasH, settings) {
+    if (!settings.watermarkEnable || !settings.watermarkText) return;
+    const fontSize = Math.max(14, Math.round(canvasW * 0.035));
+    ctx.save();
+    ctx.filter = "none";
+    ctx.font = `bold ${fontSize}px 'Segoe UI', sans-serif`;
+    ctx.globalAlpha = settings.watermarkOpacity / 100;
+    ctx.fillStyle = "#ffffff";
+    ctx.strokeStyle = "rgba(0,0,0,0.6)";
+    ctx.lineWidth = Math.max(1, fontSize / 12);
+    const textWidth = ctx.measureText(settings.watermarkText).width;
+    const padding = Math.round(fontSize * 0.6);
+    let x, y;
+    switch (settings.watermarkPos) {
+        case "top-left": x = padding; y = padding + fontSize; break;
+        case "top-right": x = canvasW - textWidth - padding; y = padding + fontSize; break;
+        case "bottom-left": x = padding; y = canvasH - padding; break;
+        case "center": x = (canvasW - textWidth) / 2; y = canvasH / 2; break;
+        default: x = canvasW - textWidth - padding; y = canvasH - padding;
+    }
+    ctx.strokeText(settings.watermarkText, x, y);
+    ctx.fillText(settings.watermarkText, x, y);
+    ctx.restore();
+}
+
+function resolveOutputMime(requested) {
+    const nativelySupported = ["image/jpeg", "image/png", "image/webp"];
+    if (nativelySupported.includes(requested)) return { mime: requested, isFallback: false };
+    if (requested === "image/avif") return { mime: "image/avif", isFallback: false, isAvifAttempt: true };
+    return { mime: "image/png", isFallback: true, requestedLabel: requested };
+}
+
+function convertImage(item, settings) {
+    return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+                const { w, h } = computeTargetSize(
+                    img.width, img.height,
+                    settings.maxWidth, settings.maxHeight,
+                    settings.keepAspect, settings.noUpscale
+                );
+
+                const swapped = (item.rotation === 90 || item.rotation === 270);
+                const canvas = document.createElement("canvas");
+                canvas.width = swapped ? h : w;
+                canvas.height = swapped ? w : h;
+                const ctx = canvas.getContext("2d");
+
+                ctx.filter = buildCtxFilter(settings);
+                ctx.save();
+                ctx.translate(canvas.width / 2, canvas.height / 2);
+                ctx.rotate((item.rotation * Math.PI) / 180);
+                ctx.scale(item.flipH ? -1 : 1, item.flipV ? -1 : 1);
+                ctx.drawImage(img, -w / 2, -h / 2, w, h);
+                ctx.restore();
+
+                drawWatermark(ctx, canvas.width, canvas.height, settings);
+
+                const resolved = resolveOutputMime(settings.format);
+                canvas.toBlob((blob) => {
+                    if (!blob) {
+                        // total failure fallback to PNG
+                        canvas.toBlob((pngBlob) => {
+                            resolve({ blob: pngBlob, mime: "image/png", note: "Format supported nahi tha, PNG me save hui" });
+                        }, "image/png");
+                        return;
+                    }
+                    let note = "";
+                    if (resolved.isFallback) {
+                        note = "'" + resolved.requestedLabel.split("/")[1].toUpperCase() + "' browser me directly export nahi hoti, PNG me save hui";
+                    } else if (resolved.isAvifAttempt && blob.type !== "image/avif") {
+                        note = "AVIF is browser me support nahi, " + (blob.type.split("/")[1] || "png").toUpperCase() + " me save hui";
+                    }
+                    resolve({ blob, mime: blob.type || resolved.mime, note });
+                }, resolved.mime, settings.quality);
+            };
+            img.onerror = () => resolve({ blob: null, mime: null, note: "Image load nahi ho payi" });
+            img.src = e.target.result;
+        };
+        reader.onerror = () => resolve({ blob: null, mime: null, note: "File read error" });
+        reader.readAsDataURL(item.file);
+    });
+}
+
+function applyRenamePattern(pattern, originalName, index) {
+    const base = originalName.replace(/\.[^/.]+$/, "");
+    const padded = String(index).padStart(3, "0");
+    if (!pattern) return base;
+    return pattern
+        .replace(/\{name\}/g, base)
+        .replace(/\{index\}/g, padded)
+        .replace(/\{date\}/g, new Date().toISOString().slice(0, 10).replace(/-/g, ""));
+}
+
+/* ---------- batch processing ---------- */
+function readSettings() {
+    return {
+        format: document.getElementById("outFormat").value,
+        maxWidth: parseInt(document.getElementById("maxWidth").value) || 0,
+        maxHeight: parseInt(document.getElementById("maxHeight").value) || 0,
+        keepAspect: document.getElementById("keepAspect").checked,
+        noUpscale: document.getElementById("noUpscale").checked,
+        quality: (parseFloat(document.getElementById("quality").value) || 85) / 100,
+        filterType: document.getElementById("filterType").value,
+        brightness: parseInt(document.getElementById("brightness").value) || 100,
+        contrast: parseInt(document.getElementById("contrast").value) || 100,
+        saturate: parseInt(document.getElementById("saturate").value) || 100,
+        renamePattern: document.getElementById("renamePattern").value.trim(),
+        watermarkEnable: document.getElementById("watermarkEnable").checked,
+        watermarkText: document.getElementById("watermarkText").value.trim(),
+        watermarkPos: document.getElementById("watermarkPos").value,
+        watermarkOpacity: parseInt(document.getElementById("watermarkOpacity").value) || 60
+    };
+}
+
+async function processBatch() {
+    if (!filesData.length) { alert("Pehle images upload karein!"); return; }
+    if (isProcessing) return;
+
+    isProcessing = true;
+    cancelRequested = false;
+    seqCounter = 0;
+
+    const settings = readSettings();
+    document.getElementById("btnConvert").disabled = true;
+    document.getElementById("btnCancel").style.display = "inline-block";
+    document.getElementById("progressWrap").style.display = "block";
+    document.getElementById("progressLabel").style.display = "block";
+
+    let done = 0;
+    const total = filesData.length;
+    updateProgress(done, total);
+
+    for (const item of filesData) {
+        if (cancelRequested) break;
+
+        updateStatus(item.id, "Processing...", "processing");
+        seqCounter++;
+
+        const result = await convertImage(item, settings);
+
+        if (cancelRequested) break;
+
+        if (!result.blob) {
+            item.status = "Error";
+            item.statusType = "error";
+            item.note = result.note || "Conversion fail hui";
+        } else {
+            if (item.blobUrl) URL.revokeObjectURL(item.blobUrl);
+            item.blob = result.blob;
+            item.outFormat = result.mime;
+            item.convertedSize = result.blob.size;
+            item.blobUrl = URL.createObjectURL(result.blob);
+            item.renamedBase = applyRenamePattern(settings.renamePattern, item.file.name, seqCounter);
+            item.status = "Done";
+            item.statusType = "done";
+            item.note = result.note || "";
+        }
+
+        done++;
+        updateProgress(done, total);
+        renderList();
+    }
+
+    isProcessing = false;
+    document.getElementById("btnConvert").disabled = false;
+    document.getElementById("btnCancel").style.display = "none";
+
+    if (filesData.some(f => f.blob)) {
+        document.getElementById("downloadAll").style.display = "inline-block";
+        updateSummary();
+    }
+
+    if (cancelRequested) {
+        document.getElementById("progressLabel").innerText = "Cancelled";
+    }
+}
+
+function cancelBatch() {
+    cancelRequested = true;
+}
+window.processBatch = processBatch;
+window.cancelBatch = cancelBatch;
+
+function updateProgress(done, total) {
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    document.getElementById("progressFill").style.width = pct + "%";
+    document.getElementById("progressLabel").innerText = done + " / " + total + " (" + pct + "%)";
+}
+
+function updateStatus(id, text, type) {
+    const item = findItem(id);
+    if (item) { item.status = text; item.statusType = type; }
+    const el = document.getElementById("status-" + id);
+    if (el) {
+        el.innerText = text;
+        el.className = "status status-" + type;
+    }
+}
+
+function updateSummary() {
+    let origTotal = 0, convTotal = 0;
+    filesData.forEach(f => {
+        origTotal += f.originalSize || 0;
+        if (f.convertedSize) convTotal += f.convertedSize;
+    });
+    const saved = origTotal > 0 ? Math.max(0, Math.round((1 - convTotal / origTotal) * 100)) : 0;
+    document.getElementById("sumOriginal").innerText = formatBytes(origTotal);
+    document.getElementById("sumConverted").innerText = formatBytes(convTotal || origTotal);
+    document.getElementById("sumSaved").innerText = saved + "%";
+    document.getElementById("summaryBar").style.display = "flex";
+}
+
+/* ---------- downloads ---------- */
+function downloadSingle(id) {
+    const item = findItem(id);
+    if (!item || !item.blob) { alert("Pehle convert karein!"); return; }
+    const ext = extFromMime(item.outFormat);
+    const baseName = item.renamedBase || item.file.name.replace(/\.[^/.]+$/, "");
+    const a = document.createElement("a");
+    a.href = item.blobUrl || URL.createObjectURL(item.blob);
+    a.download = baseName + "." + ext;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+}
+window.downloadSingle = downloadSingle;
+
+function downloadAll() {
+    const zip = new JSZip();
+    let count = 0;
+    filesData.forEach(item => {
+        if (item.blob) {
+            const ext = extFromMime(item.outFormat);
+            const baseName = item.renamedBase || item.file.name.replace(/\.[^/.]+$/, "");
+            let filename = baseName + "." + ext;
+            let n = 1;
+            while (zip.file(filename)) {
+                filename = baseName + "-" + n + "." + ext;
+                n++;
+            }
+            zip.file(filename, item.blob);
+            count++;
+        }
+    });
+    if (!count) { alert("Koi converted image nahi mili!"); return; }
+    zip.generateAsync({ type: "blob" }).then(content => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(content);
+        a.download = "converted_images.zip";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+    });
+}
+window.downloadAll = downloadAll;
+
+})();
+</script>
